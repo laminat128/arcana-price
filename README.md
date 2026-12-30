@@ -30,9 +30,11 @@ Skinport API отдаёт данные только в Brotli (`Accept-Encoding:
 
 ## Установка
 
-Готовый файл: `Аркана Цена 1.0.apk` в корне рабочей папки (для Telegram —
-`Аркана Цена 1.0.zip`, тот же файл внутри: переименуйте `.zip` → `.apk` на телефоне).
-Приложение подписано постоянным ключом `app/arcana-price.jks`, поэтому будущие версии
+**Скачать APK:** https://github.com/laminat128/arcana-price/releases/download/v1.0/arcana-price-1.0.apk  
+**Для Telegram (.zip):** https://github.com/laminat128/arcana-price/releases/download/v1.0/arcana-price-1.0.zip  
+Страница релиза: https://github.com/laminat128/arcana-price/releases/tag/v1.0
+
+Приложение подписано постоянным ключом (хранится локально у автора), поэтому будущие версии
 установятся поверх без удаления.
 
 При первом запуске разрешите уведомления. На Xiaomi / Samsung / Huawei дополнительно
