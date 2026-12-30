@@ -48,6 +48,14 @@ internal object PriceSources {
         rubPerUnit = rates.usdRub,
     )
 
+    fun steamEur(rates: Rates): SourceResult = steam(
+        currencyCode = 3,
+        currency = "EUR",
+        sourceId = Config.SRC_STEAM_EUR,
+        region = "Европа",
+        rubPerUnit = rates.eurRub,
+    )
+
     private fun steam(
         currencyCode: Int,
         currency: String,
@@ -173,7 +181,7 @@ internal object PriceSources {
         enabled: Set<String>,
         previousRates: Rates?,
     ): Triple<List<Offer>, Rates?, List<String>> {
-        val pool = Executors.newFixedThreadPool(3)
+        val pool = Executors.newFixedThreadPool(4)
         val errors = mutableListOf<String>()
         val rates: Rates? = try {
             fetchRates()
@@ -203,6 +211,14 @@ internal object PriceSources {
                 Callable {
                     if (rates == null) SourceResult(null, "Steam ($): нет курса USD → ₽")
                     else steamUsd(rates)
+                },
+            )
+        }
+        if (Config.SRC_STEAM_EUR in enabled) {
+            tasks[Config.SRC_STEAM_EUR] = pool.submit(
+                Callable {
+                    if (rates == null) SourceResult(null, "Steam (€): нет курса EUR → ₽")
+                    else steamEur(rates)
                 },
             )
         }

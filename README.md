@@ -1,7 +1,7 @@
 # Аркана: цены — приложение для телефона
 
-Отдельное Android-приложение для отслеживания минимальной цены арканы **Виндрангера**
-`Roost of the Winter Raven` в Dota 2. Опрашивает площадки в интернете, приводит цены
+Отдельное Android-приложение для отслеживания минимальной цены **арканы Виндрангера**
+**«Fluttering Breeze»** в Dota 2. Опрашивает площадки в интернете, приводит цены
 к рублям по курсу ЦБ РФ, сортирует список по возрастанию и показывает самый дешёвый
 вариант сверху. При снижении минимальной цены приходит уведомление.
 
@@ -10,13 +10,15 @@
 | Источник | Что берём |
 |---|---|
 | Steam Community Market (РФ, ₽) | `priceoverview` — самая низкая цена, медиана, число лотов |
-| Steam Community Market (США, $) | та же цена в долларах, приводится к ₽ |
-| Skinport (Европа, €) | `api.skinport.com/v1/items?app_id=570&currency=EUR` — точный лот «Roost of the Winter Raven» |
-| ЦБ РФ / exchangerate-api | курс USD → ₽ и EUR → ₽ для честного сравнения |
+| Steam Community Market (США, $) | цена в долларах, приводится к ₽ |
+| Steam Community Market (Европа, €) | цена в евро, приводится к ₽ |
+| Skinport (€) | `api.skinport.com/v1/items?app_id=570&currency=EUR` — полный комплект «Fluttering Breeze» (если есть в наличии) |
+| ЦБ РФ / exchangerate-api | курсы USD → ₽ и EUR → ₽ для сравнения |
 
-Skinport API отдаёт данные только в Brotli (`Accept-Encoding: br`), поэтому в приложении
-используется `org.brotli:dec`. Если площадка включила защиту Cloudflare или Steam временно
-ограничил запросы (429), в списке остаются ранее полученные цены, а в разделе
+Конвертация по курсу ЦБ РФ ориентировочная: фактическая цена покупки зависит от региона аккаунта
+и комиссий площадки. Skinport API отдаёт данные только в Brotli (`Accept-Encoding: br`),
+поэтому используется `org.brotli:dec`. Если площадка включила защиту Cloudflare или Steam
+временно ограничил запросы (429), в списке остаются ранее полученные цены, а в разделе
 «Состояние источников» показывается причина.
 
 ## Возможности
@@ -28,11 +30,11 @@ Skinport API отдаёт данные только в Brotli (`Accept-Encoding:
 - График истории минимальной цены и рекорд за всё время.
 - Тёмная/светлая тема, русский/английский язык, включение/выключение отдельных источников.
 
-## Установка
+## Скачать
 
-**Скачать APK:** https://github.com/laminat128/arcana-price/releases/download/v1.0/arcana-price-1.0.apk  
-**Для Telegram (.zip):** https://github.com/laminat128/arcana-price/releases/download/v1.0/arcana-price-1.0.zip  
-Страница релиза: https://github.com/laminat128/arcana-price/releases/tag/v1.0
+**APK (v1.1):** https://github.com/laminat128/arcana-price/releases/download/v1.1/arcana-price-1.1.apk  
+**Для Telegram (.zip):** https://github.com/laminat128/arcana-price/releases/download/v1.1/arcana-price-1.1.zip  
+**Страница релиза:** https://github.com/laminat128/arcana-price/releases/tag/v1.1
 
 Приложение подписано постоянным ключом (хранится локально у автора), поэтому будущие версии
 установятся поверх без удаления.

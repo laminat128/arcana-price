@@ -301,9 +301,9 @@ class MainActivity : Activity() {
             TextView(this).apply {
                 text = t(
                     "Автообновление каждые ${PriceStore.intervalMinutes(this@MainActivity)} мин · " +
-                        "уведомление при снижении цены. v1.0",
+                        "уведомление при снижении цены. v1.1",
                     "Auto-refresh every ${PriceStore.intervalMinutes(this@MainActivity)} min · " +
-                        "alert on price drop. v1.0",
+                        "alert on price drop. v1.1",
                 )
                 setTextColor(palette.muted)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
@@ -629,8 +629,9 @@ class MainActivity : Activity() {
         val enabled = PriceStore.enabledSources(this)
         val sourceDefs = listOf(
             Config.SRC_STEAM_RUB to t("Steam Market (₽, Россия)", "Steam Market (RUB, Russia)"),
-            Config.SRC_SKINPORT to t("Skinport (€, Европа)", "Skinport (EUR, Europe)"),
+            Config.SRC_SKINPORT to t("Skinport (€, комплект)", "Skinport (EUR, bundle)"),
             Config.SRC_STEAM_USD to t("Steam Market ($, США)", "Steam Market (USD, US)"),
+            Config.SRC_STEAM_EUR to t("Steam Market (€, Европа)", "Steam Market (EUR, Europe)"),
         )
         sourceDefs.forEach { (id, label) ->
             box.addView(
