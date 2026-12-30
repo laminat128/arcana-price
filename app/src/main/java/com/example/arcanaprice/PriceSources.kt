@@ -1,5 +1,6 @@
 package com.example.arcanaprice
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.Callable
@@ -120,6 +121,112 @@ internal object PriceSources {
         }
     }
 
+    fun lisSkins(rates: Rates): SourceResult {
+        return try {
+        val json = Net.text(Config.LIS_SKINS_EXPORT, maxBytes = 4L * 1024 * 1024, timeoutMs = 20_000)
+        val array = JSONArray(json)
+        var found: JSONObject? = null
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            if (item.optString("name") == Config.ITEM_NAME) {
+                found = item
+                break
+            }
+        }
+        if (found == null) return SourceResult(null, "LIS-SKINS: аркана не найдена")
+        val price = found.optDouble("price", 0.0)
+        if (price <= 0) return SourceResult(null, "LIS-SKINS: нет в наличии")
+        SourceResult(
+            Offer(
+                sourceId = Config.SRC_LISSKINS,
+                sourceName = "LIS-SKINS",
+                region = "Международный",
+                originalPrice = price,
+                currency = "USD",
+                rubPrice = price * rates.usdRub,
+                quantity = found.optInt("count", 0),
+                medianRub = 0.0,
+                url = found.optString("url").ifBlank { Config.LIS_SKINS_ITEM_PAGE },
+            ),
+            null,
+        )
+        } catch (e: Exception) {
+            SourceResult(null, "LIS-SKINS: ${e.message ?: "ошибка сети"}")
+        }
+    }
+
+    fun dota2Net(): SourceResult {
+        return try {
+        val json = Net.text(Config.DOTA2NET_PRICES, maxBytes = 3L * 1024 * 1024, timeoutMs = 20_000)
+        val items = JSONObject(json).optJSONArray("items")
+            ?: return SourceResult(null, "Dota2.net: неверный ответ")
+        var sellerPrice = 0.0
+        var volume = 0
+        for (i in 0 until items.length()) {
+            val item = items.optJSONObject(i) ?: continue
+            if (item.optString("market_hash_name") == Config.ITEM_NAME) {
+                sellerPrice = item.optString("price").toDoubleOrNull() ?: 0.0
+                volume = item.optInt("volume", 0)
+                break
+            }
+        }
+        if (sellerPrice <= 0) return SourceResult(null, "Dota2.net: нет в наличии")
+
+        var buyerPrice = sellerPrice * 1.0078
+        var link = Config.DOTA2NET_SEARCH
+        try {
+            for (page in 1..3) {
+                val url = Config.DOTA2NET_AJAX.replace("{PAGE}", page.toString())
+                val response = JSONArray(Net.text(url, maxBytes = 600_000, timeoutMs = 15_000))
+                val listings = response.optJSONArray(0) ?: break
+                var exact: JSONArray? = null
+                for (i in 0 until listings.length()) {
+                    val entry = listings.optJSONArray(i) ?: continue
+                    if (entry.optString(2) == Config.ITEM_NAME) {
+                        exact = entry
+                        break
+                    }
+                }
+                if (exact != null) {
+                    val classId = exact.optLong(0)
+                    val instanceId = exact.optLong(1)
+                    val listedPrice = exact.optDouble(3, sellerPrice)
+                    if (listedPrice > 0) buyerPrice = listedPrice * 1.0078
+                    link = Config.DOTA2NET_ITEM
+                        .replace("{CLASS}", classId.toString())
+                        .replace("{INSTANCE}", instanceId.toString())
+                    val pageHtml = Net.text(link, maxBytes = 400_000, timeoutMs = 12_000)
+                    val title = Regex("""<title[^>]*>Купить\s+Fluttering Breeze\s+([\d\s\u00A0.,]+)\s*₽""")
+                        .find(pageHtml)?.groupValues?.get(1)
+                    val fromTitle = title?.let { parseMoney(it) } ?: 0.0
+                    if (fromTitle > 0) buyerPrice = fromTitle
+                    break
+                }
+                val totalPages = response.optInt(1, 1)
+                if (page >= totalPages) break
+            }
+        } catch (_: Exception) {
+            // Точная ссылка и цена покупателя опциональны — оставляем цену из прайс-листа
+        }
+        SourceResult(
+            Offer(
+                sourceId = Config.SRC_DOTA2NET,
+                sourceName = "Dota2.net",
+                region = "РФ",
+                originalPrice = buyerPrice,
+                currency = "RUB",
+                rubPrice = buyerPrice,
+                quantity = volume,
+                medianRub = 0.0,
+                url = link,
+            ),
+            null,
+        )
+        } catch (e: Exception) {
+            SourceResult(null, "Dota2.net: ${e.message ?: "ошибка сети"}")
+        }
+    }
+
     private fun extractExactObject(json: String, name: String): JSONObject? {
         val needle = "\"market_hash_name\":\"$name\""
         val at = json.indexOf(needle)
@@ -181,7 +288,7 @@ internal object PriceSources {
         enabled: Set<String>,
         previousRates: Rates?,
     ): Triple<List<Offer>, Rates?, List<String>> {
-        val pool = Executors.newFixedThreadPool(4)
+        val pool = Executors.newFixedThreadPool(6)
         val errors = mutableListOf<String>()
         val rates: Rates? = try {
             fetchRates()
@@ -198,6 +305,17 @@ internal object PriceSources {
         if (Config.SRC_STEAM_RUB in enabled) tasks[Config.SRC_STEAM_RUB] = pool.submit(
             Callable { steamRub() },
         )
+        if (Config.SRC_LISSKINS in enabled) {
+            tasks[Config.SRC_LISSKINS] = pool.submit(
+                Callable {
+                    if (rates == null) SourceResult(null, "LIS-SKINS: нет курса USD → ₽")
+                    else lisSkins(rates)
+                },
+            )
+        }
+        if (Config.SRC_DOTA2NET in enabled) {
+            tasks[Config.SRC_DOTA2NET] = pool.submit(Callable { dota2Net() })
+        }
         if (Config.SRC_SKINPORT in enabled) {
             tasks[Config.SRC_SKINPORT] = pool.submit(
                 Callable {

@@ -16,6 +16,14 @@ object Config {
     const val STEAM_LISTING = "https://steamcommunity.com/market/listings/570/$ITEM_ENC"
     const val SKINPORT_ITEMS = "https://api.skinport.com/v1/items?app_id=570&currency=EUR"
     const val SKINPORT_ITEM_PAGE = "https://skinport.com/dota2/item/fluttering-breeze"
+    const val LIS_SKINS_EXPORT = "https://lis-skins.com/market_export_json/dota2.json"
+    const val LIS_SKINS_ITEM_PAGE = "https://lis-skins.com/market/dota2/fluttering-breeze/"
+    const val DOTA2NET_SEARCH = "https://market.dota2.net/?search=$ITEM_ENC"
+    const val DOTA2NET_PRICES = "https://market.dota2.net/api/v2/prices/RUB.json"
+    const val DOTA2NET_AJAX =
+        "https://market.dota2.net/ajax/price/all/all/all/{PAGE}/56/0;999999/$ITEM_ENC/all/"
+    const val DOTA2NET_ITEM =
+        "https://market.dota2.net/item/{CLASS}-{INSTANCE}-$ITEM_ENC/"
     const val CBR_RATES = "https://www.cbr-xml-daily.ru/daily_json.js"
     const val ER_RATES = "https://open.er-api.com/v6/latest/USD"
 
@@ -23,7 +31,11 @@ object Config {
     const val SRC_STEAM_USD = "steam_usd"
     const val SRC_STEAM_EUR = "steam_eur"
     const val SRC_SKINPORT = "skinport"
-    val ALL_SOURCES = listOf(SRC_STEAM_RUB, SRC_SKINPORT, SRC_STEAM_USD, SRC_STEAM_EUR)
+    const val SRC_LISSKINS = "lisskins"
+    const val SRC_DOTA2NET = "dota2net"
+    val ALL_SOURCES = listOf(
+        SRC_STEAM_RUB, SRC_LISSKINS, SRC_DOTA2NET, SRC_SKINPORT, SRC_STEAM_USD, SRC_STEAM_EUR,
+    )
 
     const val KEY_SNAPSHOT = "snapshot"
     const val KEY_HISTORY = "history"

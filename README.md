@@ -9,17 +9,20 @@
 
 | Источник | Что берём |
 |---|---|
-| Steam Community Market (РФ, ₽) | `priceoverview` — самая низкая цена, медиана, число лотов |
-| Steam Community Market (США, $) | цена в долларах, приводится к ₽ |
-| Steam Community Market (Европа, €) | цена в евро, приводится к ₽ |
-| Skinport (€) | `api.skinport.com/v1/items?app_id=570&currency=EUR` — полный комплект «Fluttering Breeze» (если есть в наличии) |
-| ЦБ РФ / exchangerate-api | курсы USD → ₽ и EUR → ₽ для сравнения |
+| **LIS-SKINS** | публичный экспорт `lis-skins.com/market_export_json/dota2.json` — цена в USD и число лотов |
+| **Dota2.net Market** | `market.dota2.net/api/v2/prices/RUB.json` + точная карточка лота (цена покупателя и прямая ссылка) |
+| **Steam Community Market (РФ, ₽)** | `priceoverview` — самая низкая цена, медиана, число лотов |
+| **Steam Community Market (США, $)** | цена в долларах, приводится к ₽ |
+| **Steam Community Market (Европа, €)** | цена в евро, приводится к ₽ |
+| **Skinport (€)** | `api.skinport.com/v1/items?app_id=570&currency=EUR` — полный комплект «Fluttering Breeze», если есть в наличии |
+| ЦБ РФ / exchangerate-api | курсы USD → ₽ и EUR → ₽ для честного сравнения |
 
 Конвертация по курсу ЦБ РФ ориентировочная: фактическая цена покупки зависит от региона аккаунта
 и комиссий площадки. Skinport API отдаёт данные только в Brotli (`Accept-Encoding: br`),
-поэтому используется `org.brotli:dec`. Если площадка включила защиту Cloudflare или Steam
-временно ограничил запросы (429), в списке остаются ранее полученные цены, а в разделе
-«Состояние источников» показывается причина.
+поэтому используется `org.brotli:dec`. Некоторые площадки (например, «Коллектор Шоп» /
+battlepass.ru) защищены Cloudflare и не дают программного доступа к ценам — поэтому
+в приложении используются только проверенные открытые источники. Если один из них временно
+недоступен, в списке остаются ранее полученные цены, а причина пишется в «Состояние источников».
 
 ## Возможности
 
@@ -32,12 +35,12 @@
 
 ## Скачать
 
-**APK (v1.1):** https://github.com/laminat128/arcana-price/releases/download/v1.1/arcana-price-1.1.apk  
-**Для Telegram (.zip):** https://github.com/laminat128/arcana-price/releases/download/v1.1/arcana-price-1.1.zip  
-**Страница релиза:** https://github.com/laminat128/arcana-price/releases/tag/v1.1
+**APK (v1.2):** https://github.com/laminat128/arcana-price/releases/download/v1.2/arcana-price-1.2.apk  
+**Для Telegram (.zip):** https://github.com/laminat128/arcana-price/releases/download/v1.2/arcana-price-1.2.zip  
+**Страница релиза:** https://github.com/laminat128/arcana-price/releases/tag/v1.2
 
-Приложение подписано постоянным ключом (хранится локально у автора), поэтому будущие версии
-установятся поверх без удаления.
+Приложение подписано постоянным ключом (хранится локально у автора), поэтому версия 1.2
+установится поверх 1.1 без удаления.
 
 При первом запуске разрешите уведомления. На Xiaomi / Samsung / Huawei дополнительно
 разрешите приложению работу в фоне, чтобы автообновление не останавливалось при закрытом экране.

@@ -241,9 +241,9 @@ class MainActivity : Activity() {
                         TextView(context).apply {
                             text = t(
                                 "Ищем минимальную цену в интернете…\n" +
-                                    "Источники: Steam Community Market, Skinport.",
+                                    "Источники: Steam, LIS-SKINS, Dota2.net, Skinport.",
                                 "Searching the internet for the lowest price…\n" +
-                                    "Sources: Steam Community Market, Skinport.",
+                                    "Sources: Steam, LIS-SKINS, Dota2.net, Skinport.",
                             )
                             setTextColor(palette.muted)
                             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
@@ -301,9 +301,9 @@ class MainActivity : Activity() {
             TextView(this).apply {
                 text = t(
                     "Автообновление каждые ${PriceStore.intervalMinutes(this@MainActivity)} мин · " +
-                        "уведомление при снижении цены. v1.1",
+                        "уведомление при снижении цены. v1.2",
                     "Auto-refresh every ${PriceStore.intervalMinutes(this@MainActivity)} min · " +
-                        "alert on price drop. v1.1",
+                        "alert on price drop. v1.2",
                 )
                 setTextColor(palette.muted)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
@@ -629,6 +629,8 @@ class MainActivity : Activity() {
         val enabled = PriceStore.enabledSources(this)
         val sourceDefs = listOf(
             Config.SRC_STEAM_RUB to t("Steam Market (₽, Россия)", "Steam Market (RUB, Russia)"),
+            Config.SRC_LISSKINS to t("LIS-SKINS ($, международный)", "LIS-SKINS (USD, global)"),
+            Config.SRC_DOTA2NET to t("Dota2.net Market (₽)", "Dota2.net Market (RUB)"),
             Config.SRC_SKINPORT to t("Skinport (€, комплект)", "Skinport (EUR, bundle)"),
             Config.SRC_STEAM_USD to t("Steam Market ($, США)", "Steam Market (USD, US)"),
             Config.SRC_STEAM_EUR to t("Steam Market (€, Европа)", "Steam Market (EUR, Europe)"),

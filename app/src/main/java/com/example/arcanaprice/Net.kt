@@ -13,6 +13,8 @@ internal object Net {
         "steamcommunity.com",
         "community.steamstatic.com",
         "api.skinport.com",
+        "lis-skins.com",
+        "market.dota2.net",
         "www.cbr-xml-daily.ru",
         "open.er-api.com",
     )
